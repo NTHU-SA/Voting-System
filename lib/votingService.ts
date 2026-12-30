@@ -124,6 +124,39 @@ export async function validateVotingEligibility(
   return { valid: true };
 }
 
+function validateVotePayload(
+  rule: "choose_all" | "choose_one",
+  choose_one?: string,
+  choose_all?: IChoiceAll[],
+): { valid: boolean; error?: string; statusCode?: number } {
+  if (rule === "choose_one" && !choose_one?.trim()) {
+    return {
+      valid: false,
+      error: `${API_CONSTANTS.ERRORS.MISSING_FIELD}: choose_one`,
+      statusCode: 400,
+    };
+  }
+
+  if (rule === "choose_all" && (!choose_all || choose_all.length === 0)) {
+    return {
+      valid: false,
+      error: `${API_CONSTANTS.ERRORS.MISSING_FIELD}: choose_all`,
+      statusCode: 400,
+    };
+  }
+
+  return { valid: true };
+}
+
+function serializeVote(vote: {
+  toObject?: (options?: { flattenObjectIds?: boolean }) => unknown;
+}): Document {
+  if (typeof vote.toObject === "function") {
+    return vote.toObject({ flattenObjectIds: true }) as Document;
+  }
+  return structuredClone(vote) as Document;
+}
+
 /**
  * Creates a vote with proper anonymization
  */
@@ -170,30 +203,20 @@ export async function createVote(params: CreateVoteParams): Promise<{
       };
     }
 
-    if (rule === "choose_one") {
-      if (!choose_one || !choose_one.trim()) {
-        return {
-          success: false,
-          error: `${API_CONSTANTS.ERRORS.MISSING_FIELD}: choose_one`,
-          statusCode: 400,
-        };
-      }
-    }
-
-    if (rule === "choose_all") {
-      if (!choose_all || choose_all.length === 0) {
-        return {
-          success: false,
-          error: `${API_CONSTANTS.ERRORS.MISSING_FIELD}: choose_all`,
-          statusCode: 400,
-        };
-      }
+    // Validate payload matches rule
+    const payloadCheck = validateVotePayload(rule, choose_one, choose_all);
+    if (!payloadCheck.valid) {
+      return {
+        success: false,
+        error: payloadCheck.error,
+        statusCode: payloadCheck.statusCode,
+      };
     }
 
     // Get option IDs and validate
     const optionIds =
       rule === "choose_all"
-        ? (choose_all || []).map((c) => c.option_id.toString())
+        ? (choose_all ?? []).map((c) => c.option_id.toString())
         : [choose_one as string];
 
     const optionValidation = await validateOptions(activity_id, optionIds);
@@ -229,13 +252,10 @@ export async function createVote(params: CreateVoteParams): Promise<{
       token,
       created_at: new Date(),
       updated_at: new Date(),
+      ...(rule === "choose_all"
+        ? { choose_all }
+        : { choose_one: choose_one as string }),
     };
-
-    if (rule === "choose_all") {
-      voteData.choose_all = choose_all;
-    } else {
-      voteData.choose_one = choose_one as string;
-    }
 
     const vote = await Vote.create(voteData);
 
@@ -247,7 +267,7 @@ export async function createVote(params: CreateVoteParams): Promise<{
 
     return {
       success: true,
-      vote: JSON.parse(JSON.stringify(vote)), // 序列化後自動轉換 ObjectId
+      vote: serializeVote(vote),
     };
   } catch (error) {
     const errorMessage =

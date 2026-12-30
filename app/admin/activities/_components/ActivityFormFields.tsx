@@ -25,7 +25,7 @@ export function ActivityFormFields({
   formData,
   onChange,
   disabled = false,
-}: ActivityFormFieldsProps) {
+}: Readonly<ActivityFormFieldsProps>) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -81,7 +81,7 @@ export function ActivityFormFields({
           name="rule"
           value={formData.rule}
           onChange={onChange}
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="flex h-11 w-full rounded-md border border-border bg-surface px-3 text-[16px] leading-[1.6] text-text-primary focus-visible:border-primary-text focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary-text disabled:cursor-not-allowed disabled:opacity-50 md:h-9 md:text-[15px]"
           disabled={disabled}
           required
         >
@@ -90,7 +90,7 @@ export function ActivityFormFields({
             多選評分（對所有候選人表態）
           </option>
         </select>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-[13px] text-text-tertiary">
           單選：投票者只能選擇一個選項 |
           多選評分：投票者需對每個選項表態（支持/反對/無意見）
         </p>

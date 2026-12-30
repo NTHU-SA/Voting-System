@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loader";
@@ -64,86 +65,90 @@ function ResultsPageContent() {
     }
   };
 
-  // Check admin access and fetch stats on success
   useAdminAccess(() => {
-    fetchStats();
+    void fetchStats();
   });
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="flex min-h-screen flex-col bg-background">
         <Header />
-        <main className="container mx-auto max-w-7xl px-6 py-12">
+        <main className="page-container flex-1 py-12">
           <Loading text="載入統計資料中..." />
         </main>
+        <Footer />
       </div>
     );
   }
 
   if (error || !stats) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="flex min-h-screen flex-col bg-background">
         <Header />
-        <main className="container mx-auto max-w-7xl px-6 py-8">
-          <Card className="border-destructive bg-destructive/10">
-            <CardContent className="flex items-center gap-2 py-8">
-              <AlertCircle className="h-5 w-5 text-destructive" />
-              <p className="text-destructive">{error || "無法載入統計資料"}</p>
-            </CardContent>
-          </Card>
+        <main className="page-container flex-1 py-8">
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-4 text-[14px] text-danger-text"
+          >
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <p className="text-text-secondary">{error || "無法載入統計資料"}</p>
+          </div>
         </main>
+        <Footer />
       </div>
     );
   }
 
-  // Calculate winner for choose_one
+  const totalVotes = stats.statistics.totalVotes || 1;
   const winner =
-    stats.activity.rule === "choose_one"
+    stats.activity.rule === "choose_one" &&
+    stats.statistics.optionStats.length > 0
       ? stats.statistics.optionStats.reduce((prev, current) =>
           current.support > prev.support ? current : prev,
         )
       : null;
 
-  // Sort options by support votes
   const sortedOptions = [...stats.statistics.optionStats].sort(
     (a, b) => b.support - a.support,
   );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <main className="container mx-auto max-w-7xl px-6 py-8">
+      <main className="page-container flex-1 py-8 md:py-10">
         <div className="mb-6">
-          <Button variant="outline" asChild>
+          <Button variant="secondary" asChild>
             <Link href={`/admin/activities/${activityId}`}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               返回活動管理
             </Link>
           </Button>
         </div>
 
         {/* Activity Info */}
-        <Card className="mb-8">
+        <Card className="mb-6">
           <CardHeader>
-            <CardTitle>{stats.activity.name}</CardTitle>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="font-feature-wordmark text-[22px] font-semibold text-text-primary">
+              {stats.activity.name}
+            </h1>
+            <p className="text-[14px] text-text-tertiary">
               {stats.activity.type}
             </p>
           </CardHeader>
           <Separator />
-          <CardContent className="pt-6">
-            <div className="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
+          <CardContent className="pt-4">
+            <div className="grid grid-cols-1 gap-3 text-[14px] md:grid-cols-2">
               <div>
-                <span className="text-muted-foreground">投票方式：</span>
-                <span className="font-semibold">
+                <span className="text-text-tertiary">投票方式：</span>
+                <span className="font-medium text-text-primary">
                   {stats.activity.rule === "choose_one" ? "單選" : "多選評分"}
                 </span>
               </div>
               <div>
-                <span className="text-muted-foreground">活動期間：</span>
-                <span className="font-semibold">
-                  {formatDateTime(stats.activity.open_from)}{" "}
-                  至 {formatDateTime(stats.activity.open_to)}
+                <span className="text-text-tertiary">活動期間：</span>
+                <span className="tabular-nums font-medium text-text-primary">
+                  {formatDateTime(stats.activity.open_from)} 至{" "}
+                  {formatDateTime(stats.activity.open_to)}
                 </span>
               </div>
             </div>
@@ -151,57 +156,51 @@ function ResultsPageContent() {
         </Card>
 
         {/* Stats Overview */}
-        <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
           <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="mb-1 text-sm font-medium text-muted-foreground">
-                    總投票數
-                  </p>
-                  <p className="text-4xl font-bold">
-                    {stats.statistics.totalVotes}
-                  </p>
-                </div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/20">
-                  <TrendingUp className="h-6 w-6 text-primary" />
-                </div>
+            <CardContent className="flex items-center justify-between p-5">
+              <div>
+                <p className="mb-1 text-[13px] font-medium text-text-tertiary">
+                  總投票數
+                </p>
+                <p className="tabular-nums text-[28px] font-semibold leading-tight text-text-primary">
+                  {stats.statistics.totalVotes}
+                </p>
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-surface-sunken text-primary-text">
+                <TrendingUp className="h-5 w-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="mb-1 text-sm font-medium text-muted-foreground">
-                    合格選民數
-                  </p>
-                  <p className="text-4xl font-bold">
-                    {stats.statistics.totalEligibleVoters}
-                  </p>
-                </div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/20">
-                  <Users className="h-6 w-6 text-primary" />
-                </div>
+            <CardContent className="flex items-center justify-between p-5">
+              <div>
+                <p className="mb-1 text-[13px] font-medium text-text-tertiary">
+                  合格選民數
+                </p>
+                <p className="tabular-nums text-[28px] font-semibold leading-tight text-text-primary">
+                  {stats.statistics.totalEligibleVoters}
+                </p>
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-surface-sunken text-primary-text">
+                <Users className="h-5 w-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="mb-1 text-sm font-medium text-muted-foreground">
-                    投票率
-                  </p>
-                  <p className="text-4xl font-bold">
-                    {stats.statistics.turnoutRate}%
-                  </p>
-                </div>
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/20">
-                  <Award className="h-6 w-6 text-primary" />
-                </div>
+            <CardContent className="flex items-center justify-between p-5">
+              <div>
+                <p className="mb-1 text-[13px] font-medium text-text-tertiary">
+                  投票率
+                </p>
+                <p className="tabular-nums text-[28px] font-semibold leading-tight text-text-primary">
+                  {stats.statistics.turnoutRate}%
+                </p>
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-surface-sunken text-primary-text">
+                <Award className="h-5 w-5" aria-hidden="true" />
               </div>
             </CardContent>
           </Card>
@@ -209,30 +208,31 @@ function ResultsPageContent() {
 
         {/* Winner Announcement (for choose_one) */}
         {stats.activity.rule === "choose_one" && winner && (
-          <Card className="mb-8 border-primary bg-primary/5">
-            <CardHeader>
+          <Card className="mb-6 border-primary">
+            <CardHeader className="border-b border-border bg-surface-sunken">
               <div className="flex items-center gap-2">
-                <Award className="h-6 w-6 text-primary" />
+                <Award
+                  className="h-5 w-5 text-primary-text"
+                  aria-hidden="true"
+                />
                 <CardTitle>當選者</CardTitle>
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between">
+            <CardContent className="pt-5">
+              <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-2xl font-bold">{winner.name}</p>
-                  <p className="text-muted-foreground">
+                  <p className="text-[20px] font-semibold text-text-primary">
+                    {winner.name}
+                  </p>
+                  <p className="tabular-nums text-[14px] text-text-tertiary">
                     獲得 {winner.support} 票
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-3xl font-bold">
-                    {(
-                      (winner.support / stats.statistics.totalVotes) *
-                      100
-                    ).toFixed(1)}
-                    %
+                  <p className="tabular-nums text-[28px] font-semibold leading-tight text-primary-text">
+                    {((winner.support / totalVotes) * 100).toFixed(1)}%
                   </p>
-                  <p className="text-sm text-muted-foreground">得票率</p>
+                  <p className="text-[12px] text-text-tertiary">得票率</p>
                 </div>
               </div>
             </CardContent>
@@ -245,96 +245,115 @@ function ResultsPageContent() {
             <CardTitle>詳細結果</CardTitle>
           </CardHeader>
           <Separator />
-          <CardContent className="pt-6">
+          <CardContent className="pt-5">
             <div className="space-y-6">
               {sortedOptions.map((option, index) => {
-                const totalVotes = stats.statistics.totalVotes || 1; // Avoid division by zero
                 const supportPercent = (option.support / totalVotes) * 100;
                 const opposePercent = (option.oppose / totalVotes) * 100;
                 const neutralPercent = (option.neutral / totalVotes) * 100;
 
                 return (
                   <div key={option.option_id} className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="tabular-nums flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-[13px] font-medium text-text-secondary">
                           {index + 1}
                         </span>
-                        <div>
-                          <p className="font-semibold">{option.name}</p>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-text-primary">
+                            {option.name}
+                          </p>
                           {stats.activity.rule === "choose_all" && (
-                            <p className="text-sm text-muted-foreground">
-                              總表態數: {option.total}
+                            <p className="tabular-nums text-[13px] text-text-tertiary">
+                              總表態數：{option.total}
                             </p>
                           )}
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-2xl font-bold text-green-600">
+                      <div className="shrink-0 text-right">
+                        <p className="tabular-nums text-[22px] font-semibold leading-tight text-success-text">
                           {option.support}
                         </p>
-                        <p className="text-xs text-muted-foreground">支持票</p>
+                        <p className="text-[12px] text-text-tertiary">支持票</p>
                       </div>
                     </div>
 
                     {/* Progress bars */}
                     {stats.activity.rule === "choose_one" ? (
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-sm">
-                          <span>支持</span>
-                          <span className="font-semibold">
+                        <div className="flex items-center justify-between text-[14px]">
+                          <span className="text-text-secondary">支持</span>
+                          <span className="tabular-nums font-medium text-text-primary">
                             {supportPercent.toFixed(1)}%
                           </span>
                         </div>
-                        <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-sunken">
                           <div
-                            className="h-full bg-green-500 transition-all"
+                            className="h-full rounded-full bg-primary transition-all"
                             style={{ width: `${supportPercent}%` }}
                           />
                         </div>
                       </div>
                     ) : (
-                      <div className="space-y-2">
+                      <div className="space-y-2.5">
                         <div>
-                          <div className="mb-1 flex items-center justify-between text-sm">
-                            <span className="text-green-600">支持</span>
-                            <span className="font-semibold">
+                          <div className="mb-1 flex items-center justify-between text-[14px]">
+                            <span className="inline-flex items-center gap-1.5 text-success-text">
+                              <span
+                                aria-hidden="true"
+                                className="h-2 w-2 rounded-full bg-success"
+                              />
+                              <span>支持</span>
+                            </span>
+                            <span className="tabular-nums font-medium text-text-primary">
                               {option.support} ({supportPercent.toFixed(1)}%)
                             </span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken">
                             <div
-                              className="h-full bg-green-500 transition-all"
+                              className="h-full rounded-full bg-success transition-all"
                               style={{ width: `${supportPercent}%` }}
                             />
                           </div>
                         </div>
 
                         <div>
-                          <div className="mb-1 flex items-center justify-between text-sm">
-                            <span className="text-red-600">反對</span>
-                            <span className="font-semibold">
+                          <div className="mb-1 flex items-center justify-between text-[14px]">
+                            <span className="inline-flex items-center gap-1.5 text-danger-text">
+                              <span
+                                aria-hidden="true"
+                                className="h-2 w-2 rounded-full bg-danger"
+                              />
+                              <span>反對</span>
+                            </span>
+                            <span className="tabular-nums font-medium text-text-primary">
                               {option.oppose} ({opposePercent.toFixed(1)}%)
                             </span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken">
                             <div
-                              className="h-full bg-red-500 transition-all"
+                              className="h-full rounded-full bg-danger transition-all"
                               style={{ width: `${opposePercent}%` }}
                             />
                           </div>
                         </div>
 
                         <div>
-                          <div className="mb-1 flex items-center justify-between text-sm">
-                            <span className="text-gray-600">無意見</span>
-                            <span className="font-semibold">
+                          <div className="mb-1 flex items-center justify-between text-[14px]">
+                            <span className="inline-flex items-center gap-1.5 text-text-secondary">
+                              <span
+                                aria-hidden="true"
+                                className="h-2 w-2 rounded-full bg-text-muted"
+                              />
+                              <span>無意見</span>
+                            </span>
+                            <span className="tabular-nums font-medium text-text-primary">
                               {option.neutral} ({neutralPercent.toFixed(1)}%)
                             </span>
                           </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken">
                             <div
-                              className="h-full bg-gray-400 transition-all"
+                              className="h-full rounded-full bg-text-muted transition-all"
                               style={{ width: `${neutralPercent}%` }}
                             />
                           </div>
@@ -352,6 +371,7 @@ function ResultsPageContent() {
           </CardContent>
         </Card>
       </main>
+      <Footer />
     </div>
   );
 }

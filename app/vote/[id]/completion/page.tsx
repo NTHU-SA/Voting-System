@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowLeft } from "lucide-react";
@@ -29,153 +30,163 @@ export default function CompletionPage() {
     allActivities.length > 0 &&
     allActivities.every((act) => votedActivityIds.includes(act._id));
 
-  return (
-    <div className="min-h-screen bg-background">
-      <Header />
-
-      <main className="container mx-auto max-w-4xl px-6 py-8">
-        {/* Success Icon and Title */}
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-6 inline-flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-            <CheckCircle2 className="h-12 w-12 text-primary" />
+  let nextStepsContent: React.ReactNode;
+  if (allVoted) {
+    nextStepsContent = (
+      <div className="space-y-4">
+        <div className="flex items-start gap-3 rounded-lg bg-surface-sunken px-4 py-3 text-[14px] text-text-secondary">
+          <CheckCircle2
+            className="mt-0.5 h-5 w-5 shrink-0 text-success-text"
+            aria-hidden="true"
+          />
+          <div>
+            <p className="font-semibold text-text-primary">
+              已完成所有開放中的投票活動
+            </p>
+            <p className="mt-0.5 text-text-secondary">
+              感謝您的參與，您可以前往檢視或保存投票證明。
+            </p>
           </div>
-          <h1 className="mb-3 text-3xl font-bold sm:text-4xl">投票成功！</h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            感謝您的參與，您的投票已成功送出
-          </p>
         </div>
-
-        {/* Activity Info */}
-        {activityName && (
-          <Card className="mb-6">
-            <CardContent className="py-4">
-              <p className="text-center text-sm text-muted-foreground">
-                投票活動
-              </p>
-              <p className="text-center text-lg font-bold">{activityName}</p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Voter Information Card */}
-        {user && (
-          <Card className="mb-6 border-primary/20">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-center text-lg">投票人資訊</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center justify-between rounded-lg bg-muted p-4">
-                <span className="text-sm font-semibold text-muted-foreground">
-                  學號
-                </span>
-                <span className="font-mono text-base font-bold">
-                  {user.student_id}
-                </span>
-              </div>
-              <div className="flex items-center justify-between rounded-lg bg-muted p-4">
-                <span className="text-sm font-semibold text-muted-foreground">
-                  姓名
-                </span>
-                <span className="text-base font-bold">{user.name}</span>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* UUID Certificate Card */}
-        {voteToken && (
-          <Card className="mb-8 border-primary/20">
-            <CardHeader className="pb-4">
-              <CardTitle className="text-center text-lg">
-                投票證明 UUID
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="break-all rounded-lg border bg-muted p-4 font-mono text-sm">
-                {voteToken}
-              </div>
-              <p className="mt-4 text-center text-sm leading-relaxed text-muted-foreground">
-                請妥善保存此 UUID，這是您投票的唯一證明。
-                <br />
-                系統採用匿名投票機制，無法追溯您的投票內容。
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Next Steps */}
-        {allVoted ? (
-          <div className="space-y-4">
-            <Card className="border-primary/20 bg-primary/5">
-              <CardContent className="p-6 text-center">
-                <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-primary" />
-                <h3 className="mb-2 text-xl font-bold">
-                  🎉 恭喜！您已完成所有投票活動
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  您已經投完所有開放中的投票活動，感謝您的參與！
-                </p>
-              </CardContent>
-            </Card>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button
-                size="lg"
-                variant="outline"
-                className="flex-1"
-                onClick={() => router.push("/vote")}
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                返回投票列表
-              </Button>
-              <Button
-                size="lg"
-                className="flex-1"
-                onClick={() => router.push("/vote/certificate")}
-              >
-                查看投票證明
-              </Button>
-            </div>
-          </div>
-        ) : nextActivity ? (
-          <div className="space-y-4">
-            <Card className="border-primary/20 bg-primary/5">
-              <CardContent className="p-6 text-center">
-                <h3 className="mb-2 text-lg font-bold">下一個投票活動</h3>
-                <p className="text-base font-medium text-muted-foreground">
-                  {nextActivity.name}
-                </p>
-              </CardContent>
-            </Card>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button
-                size="lg"
-                variant="outline"
-                className="flex-1"
-                onClick={() => router.push("/vote")}
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                返回投票列表
-              </Button>
-              <Button
-                size="lg"
-                className="flex-1"
-                onClick={() => router.push(`/vote/${nextActivity._id}`)}
-              >
-                繼續投票
-              </Button>
-            </div>
-          </div>
-        ) : (
+        <div className="flex flex-col gap-3 sm:flex-row">
           <Button
             size="lg"
-            className="w-full"
+            variant="secondary"
+            className="flex-1"
             onClick={() => router.push("/vote")}
           >
-            <ArrowLeft className="mr-2 h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             返回投票列表
           </Button>
-        )}
+          <Button
+            size="lg"
+            className="flex-1"
+            onClick={() => router.push("/vote/certificate")}
+          >
+            查看投票證明
+          </Button>
+        </div>
+      </div>
+    );
+  } else if (nextActivity) {
+    nextStepsContent = (
+      <div className="space-y-4">
+        <div className="rounded-lg bg-surface-sunken px-4 py-3">
+          <p className="text-[13px] text-text-tertiary">下一個投票活動</p>
+          <p className="mt-0.5 text-[15px] font-medium text-text-primary">
+            {nextActivity.name}
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button
+            size="lg"
+            variant="secondary"
+            className="flex-1"
+            onClick={() => router.push("/vote")}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            返回投票列表
+          </Button>
+          <Button
+            size="lg"
+            className="flex-1"
+            onClick={() => router.push(`/vote/${nextActivity._id}`)}
+          >
+            繼續投票
+          </Button>
+        </div>
+      </div>
+    );
+  } else {
+    nextStepsContent = (
+      <Button
+        size="lg"
+        className="w-full"
+        onClick={() => router.push("/vote")}
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        返回投票列表
+      </Button>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <Header />
+
+      <main className="page-container flex-1 py-8 md:py-10">
+        <div className="mx-auto max-w-[680px]">
+          {/* Success Icon and Title */}
+          <div className="mb-8 text-center">
+            <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-surface-sunken text-success-text">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h1 className="font-feature-wordmark mb-2 text-[22px] font-semibold leading-[1.35] text-text-primary">
+              投票成功
+            </h1>
+            <p className="text-[15px] text-text-secondary">
+              感謝您的參與，您的投票已成功送出。
+            </p>
+          </div>
+
+          {/* Activity Info */}
+          {activityName && (
+            <Card className="mb-4">
+              <CardContent className="py-4 text-center">
+                <p className="text-[13px] text-text-tertiary">投票活動</p>
+                <p className="mt-0.5 text-[16px] font-semibold text-text-primary">
+                  {activityName}
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Voter Information Card */}
+          {user && (
+            <Card className="mb-4">
+              <CardHeader className="pb-3">
+                <CardTitle>投票人資訊</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <div className="flex items-center justify-between rounded-md bg-surface-sunken px-3 py-2.5">
+                  <span className="text-[14px] text-text-tertiary">學號</span>
+                  <span className="font-code-zero text-[15px] font-medium text-text-primary">
+                    {user.student_id}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between rounded-md bg-surface-sunken px-3 py-2.5">
+                  <span className="text-[14px] text-text-tertiary">姓名</span>
+                  <span className="text-[15px] font-medium text-text-primary">
+                    {user.name}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* UUID Certificate Card */}
+          {voteToken && (
+            <Card className="mb-6">
+              <CardHeader className="pb-3">
+                <CardTitle>投票證明 UUID</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="font-code-zero break-all rounded-md bg-surface-sunken px-3 py-2.5 text-[14px] text-text-primary">
+                  {voteToken}
+                </div>
+                <p className="mt-3 text-[14px] leading-[1.6] text-text-tertiary">
+                  請妥善保存此 UUID，這是您投票的唯一證明。系統採用匿名投票機制，無法追溯您的個人身分與投票內容。
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Next Steps */}
+          {nextStepsContent}
+        </div>
       </main>
+
+      <Footer />
     </div>
   );
 }

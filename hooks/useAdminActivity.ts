@@ -55,8 +55,41 @@ export function useAdminActivity(activityId: string): UseAdminActivityReturn {
   }, [activityId]);
 
   useEffect(() => {
-    fetchActivity();
-  }, [fetchActivity]);
+    let cancelled = false;
+    if (!activityId) {
+      return;
+    }
+    fetch(`/api/activities/${activityId}?include_options=true`, {
+      credentials: "include",
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled) {
+          if (data.success) {
+            setActivity(data.data);
+            setError(null);
+          } else {
+            setError(data.error || "無法載入活動資訊");
+            setActivity(null);
+          }
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error("Error fetching activity:", err);
+          setError("載入活動時發生錯誤");
+          setActivity(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activityId]);
 
   return {
     activity,

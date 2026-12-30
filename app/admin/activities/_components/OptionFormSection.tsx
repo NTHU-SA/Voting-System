@@ -37,7 +37,7 @@ export function OptionFormSection({
   editOption,
   removeOption,
   resetForm,
-}: OptionFormSectionProps) {
+}: Readonly<OptionFormSectionProps>) {
   const handleAddOrUpdate = () => {
     if (!currentOption.candidate.name) {
       return;
@@ -134,7 +134,10 @@ export function OptionFormSection({
             已新增的候選人 ({options.length})
           </h3>
           {options.map((option, index) => (
-            <Card key={index} className={editingIndex === index ? "border-primary" : ""}>
+            <Card
+              key={option._formId || `${option.label}-${option.candidate.name}`}
+              className={editingIndex === index ? "border-primary" : ""}
+            >
               <CardContent className="flex items-center justify-between py-4">
                 <div>
                   <p className="font-medium">

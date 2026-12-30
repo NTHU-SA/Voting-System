@@ -33,8 +33,29 @@ export function useActivities(): UseActivitiesReturn {
   }, []);
 
   useEffect(() => {
-    fetchActivitiesData();
-  }, [fetchActivitiesData]);
+    let cancelled = false;
+    fetchActiveActivities()
+      .then((activeActivities) => {
+        if (!cancelled) {
+          setActivities(activeActivities);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error("Error fetching activities:", err);
+          setError("載入投票活動時發生錯誤");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return {
     activities,

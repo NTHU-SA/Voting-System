@@ -1,5 +1,5 @@
 import axios from "axios";
-import crypto from "crypto";
+import crypto from "node:crypto";
 import { getRequiredEnvVar } from "./config";
 import { OAuthTokenResponse, OAuthUserInfo } from "@/types";
 import { validateOAuthCallbackEnv, validateLoginEnv } from "@/lib/validateEnv";

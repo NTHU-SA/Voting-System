@@ -1,5 +1,3 @@
-import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Clock } from "lucide-react";
 import { Activity, AdminActivity } from "@/types";
 import { getActivityStatus } from "@/lib/activities";
 
@@ -11,30 +9,43 @@ interface ActivityStatusBadgeProps {
 
 /**
  * ActivityStatusBadge component
- * Displays a badge showing the current status of an activity (upcoming, active, or ended)
+ * Renders an inline 8px status dot + text label per the Neutral Tool UI feedback spec.
  */
-export function ActivityStatusBadge({ activity }: ActivityStatusBadgeProps) {
+export function ActivityStatusBadge({
+  activity,
+}: Readonly<ActivityStatusBadgeProps>) {
   const status = getActivityStatus(activity);
 
   switch (status) {
     case "upcoming":
       return (
-        <Badge variant="warning" className="gap-1">
-          <Clock className="h-3 w-3" />
-          即將開始
-        </Badge>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-[14px] text-text-secondary">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full bg-warning"
+          />
+          <span>即將開始</span>
+        </span>
       );
     case "ended":
-      return <Badge variant="secondary">已結束</Badge>;
+      return (
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-[14px] text-text-tertiary">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full bg-text-muted"
+          />
+          <span>已結束</span>
+        </span>
+      );
     case "active":
       return (
-        <Badge
-          variant="success"
-          className="gap-1 bg-green-100 text-green-600 hover:bg-green-200 hover:text-green-800"
-        >
-          <CheckCircle className="h-3 w-3 text-green-600" />
-          進行中
-        </Badge>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-[14px] text-text-secondary">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full bg-success"
+          />
+          <span>進行中</span>
+        </span>
       );
   }
 }

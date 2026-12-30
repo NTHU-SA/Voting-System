@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loading } from "@/components/ui/loader";
+import { Loader } from "@/components/ui/loader";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import {
@@ -56,7 +57,7 @@ function NewActivityWizard() {
         router.push("/?error=auth_failed");
       }
     };
-    checkAdminAccess();
+    void checkAdminAccess();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -159,145 +160,178 @@ function NewActivityWizard() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <main className="container mx-auto max-w-7xl px-6 py-8">
-        <div className="mb-6">
-          <Button variant="outline" asChild>
-            <Link href="/admin">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              返回後台
-            </Link>
-          </Button>
-        </div>
+      <main className="page-container flex-1 py-8 md:py-10">
+        <div className="mx-auto max-w-[900px]">
+          <div className="mb-6">
+            <Button variant="secondary" asChild>
+              <Link href="/admin">
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                返回後台
+              </Link>
+            </Button>
+          </div>
 
-        {/* Progress Indicator */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${
+          <div className="mb-6">
+            <h1 className="font-feature-wordmark text-[22px] font-semibold text-text-primary">
+              新增投票活動
+            </h1>
+            <p className="mt-1 text-[14px] text-text-tertiary">
+              依照步驟建立活動資訊與候選人資料
+            </p>
+          </div>
+
+          {/* Progress Indicator */}
+          <ol className="mb-6 flex items-center justify-between gap-4">
+            <li
+              className="flex items-center gap-3"
+              aria-current={currentStep === 1 ? "step" : undefined}
+            >
+              <span
+                className={`tabular-nums flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-medium ${
                   currentStep >= 1
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
+                    ? "bg-primary text-on-primary"
+                    : "bg-surface-sunken text-text-secondary"
                 }`}
               >
-                {currentStep > 1 ? <Check className="h-5 w-5" /> : "1"}
+                {currentStep > 1 ? (
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  "1"
+                )}
+              </span>
+              <div>
+                <p className="text-[14px] font-medium text-text-primary">
+                  步驟 1
+                </p>
+                <p className="text-[12px] text-text-tertiary">活動基本資訊</p>
               </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium">步驟 1</p>
-                <p className="text-xs text-muted-foreground">活動基本資訊</p>
-              </div>
-            </div>
+            </li>
 
-            <div className="h-px flex-1 mx-4 bg-border"></div>
+            <li aria-hidden="true" className="h-px flex-1 bg-border" />
 
-            <div className="flex items-center">
-              <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full ${
+            <li
+              className="flex items-center gap-3"
+              aria-current={currentStep === 2 ? "step" : undefined}
+            >
+              <span
+                className={`tabular-nums flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-medium ${
                   currentStep >= 2
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
+                    ? "bg-primary text-on-primary"
+                    : "bg-surface-sunken text-text-secondary"
                 }`}
               >
                 2
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium">步驟 2</p>
-                <p className="text-xs text-muted-foreground">新增候選人</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {currentStep === 1 ? "活動基本資訊" : "新增候選人"}
-            </CardTitle>
-          </CardHeader>
-          <Separator />
-          <CardContent className="pt-6">
-            {error && (
-              <div className="mb-6 flex items-center gap-2 rounded-md border border-destructive bg-destructive/10 p-4 text-destructive">
-                <AlertCircle className="h-5 w-5" />
-                <p>{error}</p>
-              </div>
-            )}
-
-            {currentStep === 1 && (
+              </span>
               <div>
-                <ActivityFormFields
-                  formData={activityData}
-                  onChange={handleActivityChange}
-                />
-
-                <div className="flex gap-4 pt-6">
-                  <Button
-                    type="button"
-                    onClick={handleNextStep}
-                    className="flex-1"
-                  >
-                    下一步：新增候選人
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </div>
+                <p className="text-[14px] font-medium text-text-primary">
+                  步驟 2
+                </p>
+                <p className="text-[12px] text-text-tertiary">新增候選人</p>
               </div>
-            )}
+            </li>
+          </ol>
 
-            {currentStep === 2 && (
-              <div className="space-y-6">
-                <OptionFormSection
-                  options={optionFormHook.options}
-                  currentOption={optionFormHook.currentOption}
-                  setCurrentOption={optionFormHook.setCurrentOption}
-                  editingIndex={optionFormHook.editingIndex}
-                  updateCandidate={optionFormHook.updateCandidate}
-                  addVice={optionFormHook.addVice}
-                  removeVice={optionFormHook.removeVice}
-                  updateVice={optionFormHook.updateVice}
-                  addOrUpdateOption={optionFormHook.addOrUpdateOption}
-                  editOption={optionFormHook.editOption}
-                  removeOption={optionFormHook.removeOption}
-                  resetForm={optionFormHook.resetForm}
-                />
-
-                <Separator />
-
-                <div className="flex gap-4 pt-4">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setCurrentStep(1)}
-                    className="flex-1"
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    上一步
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={handleSubmit}
-                    disabled={loading || options.length === 0}
-                    className="flex-1"
-                  >
-                    {loading ? (
-                      <>
-                        <Loading />
-                        <span className="ml-2">建立中...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Check className="mr-2 h-4 w-4" />
-                        完成建立
-                      </>
-                    )}
-                  </Button>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                {currentStep === 1 ? "活動基本資訊" : "新增候選人"}
+              </CardTitle>
+            </CardHeader>
+            <Separator />
+            <CardContent className="pt-5">
+              {error && (
+                <div
+                  role="alert"
+                  className="mb-5 flex items-center gap-2 rounded-lg bg-surface-sunken px-3.5 py-2.5 text-[14px] text-danger-text"
+                >
+                  <AlertCircle
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <p className="text-text-secondary">{error}</p>
                 </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              )}
+
+              {currentStep === 1 && (
+                <div>
+                  <ActivityFormFields
+                    formData={activityData}
+                    onChange={handleActivityChange}
+                  />
+
+                  <div className="flex gap-3 pt-6">
+                    <Button
+                      type="button"
+                      onClick={handleNextStep}
+                      className="flex-1"
+                    >
+                      下一步：新增候選人
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {currentStep === 2 && (
+                <div className="space-y-6">
+                  <OptionFormSection
+                    options={optionFormHook.options}
+                    currentOption={optionFormHook.currentOption}
+                    setCurrentOption={optionFormHook.setCurrentOption}
+                    editingIndex={optionFormHook.editingIndex}
+                    updateCandidate={optionFormHook.updateCandidate}
+                    addVice={optionFormHook.addVice}
+                    removeVice={optionFormHook.removeVice}
+                    updateVice={optionFormHook.updateVice}
+                    addOrUpdateOption={optionFormHook.addOrUpdateOption}
+                    editOption={optionFormHook.editOption}
+                    removeOption={optionFormHook.removeOption}
+                    resetForm={optionFormHook.resetForm}
+                  />
+
+                  <Separator />
+
+                  <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setCurrentStep(1)}
+                      className="flex-1"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                      上一步
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={handleSubmit}
+                      disabled={loading || options.length === 0}
+                      className="flex-1"
+                    >
+                      {loading ? (
+                        <>
+                          <Loader
+                            size="sm"
+                            className="border-on-primary border-r-transparent"
+                          />
+                          <span>建立中...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Check className="h-4 w-4" aria-hidden="true" />
+                          完成建立
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </main>
+      <Footer />
     </div>
   );
 }

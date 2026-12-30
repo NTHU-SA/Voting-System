@@ -1,30 +1,31 @@
 import { cn } from "@/lib/utils";
 
-interface LoaderProps extends React.HTMLAttributes<HTMLDivElement> {
+interface LoaderProps extends React.OutputHTMLAttributes<HTMLOutputElement> {
   size?: "sm" | "md" | "lg";
 }
 
-export function Loader({ className, size = "md", ...props }: LoaderProps) {
+export function Loader({
+  className,
+  size = "md",
+  ...props
+}: Readonly<LoaderProps>) {
   const sizeClasses = {
     sm: "h-4 w-4 border-2",
     md: "h-8 w-8 border-2",
-    lg: "h-12 w-12 border-3",
+    lg: "h-10 w-10 border-2",
   };
 
   return (
-    <div
+    <output
       className={cn(
-        "inline-block animate-spin rounded-full border-solid border-primary border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]",
+        "inline-block animate-spin rounded-full border-solid border-primary-text border-r-transparent align-[-0.125em] motion-reduce:animate-none",
         sizeClasses[size],
         className,
       )}
-      role="status"
       {...props}
     >
-      <span className="!absolute !-m-px !h-px !w-px !overflow-hidden !whitespace-nowrap !border-0 !p-0 ![clip:rect(0,0,0,0)]">
-        Loading...
-      </span>
-    </div>
+      <span className="sr-only">載入中...</span>
+    </output>
   );
 }
 
@@ -32,11 +33,11 @@ interface LoadingProps {
   text?: string;
 }
 
-export function Loading({ text = "載入中..." }: LoadingProps) {
+export function Loading({ text = "載入中..." }: Readonly<LoadingProps>) {
   return (
     <div className="flex flex-col items-center justify-center p-8">
       <Loader size="lg" />
-      {text && <p className="mt-4 text-sm text-muted-foreground">{text}</p>}
+      {text && <p className="mt-4 text-[14px] text-text-tertiary">{text}</p>}
     </div>
   );
 }

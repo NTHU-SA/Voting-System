@@ -50,8 +50,46 @@ export function useUser(): UseUserReturn {
   }, []);
 
   useEffect(() => {
-    fetchUserData();
-  }, [fetchUserData]);
+    let cancelled = false;
+    fetch("/api/auth/check", {
+      credentials: "include",
+    })
+      .then(async (response) => {
+        if (cancelled) return;
+        if (response.ok) {
+          const data = await response.json();
+          if (cancelled) return;
+          if (data.authenticated && data.user) {
+            setUser({
+              student_id: data.user.student_id,
+              name: data.user.name,
+              isAdmin: data.user.isAdmin,
+              isRootAdmin: data.user.isRootAdmin,
+            });
+          } else {
+            setUser(null);
+          }
+        } else {
+          setUser(null);
+        }
+        setError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error("Error fetching user data:", err);
+          setError("Failed to fetch user data");
+          setUser(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return {
     user,
