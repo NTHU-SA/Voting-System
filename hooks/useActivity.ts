@@ -43,8 +43,33 @@ export function useActivity(
   }, [activityId, includeOptions]);
 
   useEffect(() => {
-    fetchActivityData();
-  }, [fetchActivityData]);
+    let cancelled = false;
+    if (!activityId) {
+      return;
+    }
+    fetchActivity(activityId, includeOptions)
+      .then((activityData) => {
+        if (!cancelled) {
+          setActivity(activityData);
+          setError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error("Error fetching activity:", err);
+          setError("載入投票活動時發生錯誤");
+          setActivity(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activityId, includeOptions]);
 
   return {
     activity,

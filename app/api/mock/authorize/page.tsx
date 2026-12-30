@@ -14,6 +14,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loading } from "@/components/ui/loader";
 
+function buildMockAuthPayload(
+  formData: { userid: string; name: string; inschool: string; uuid: string },
+  scope: string,
+) {
+  const now = Date.now();
+  const uuid = formData.uuid || `mock-uuid-${now}`;
+  const scopeFields = scope.split(" ");
+  const mockData: Record<string, string> = {
+    timestamp: now.toString(),
+  };
+
+  if (scopeFields.includes("userid")) {
+    mockData.Userid = formData.userid;
+  }
+  if (scopeFields.includes("name")) {
+    mockData.name = formData.name;
+  }
+  if (scopeFields.includes("inschool")) {
+    mockData.inschool = formData.inschool;
+  }
+  if (scopeFields.includes("uuid")) {
+    mockData.uuid = uuid;
+  }
+
+  return mockData;
+}
+
 function MockAuthContent() {
   const searchParams = useSearchParams();
   const redirectUri = searchParams.get("redirect_uri");
@@ -37,28 +64,7 @@ function MockAuthContent() {
     setIsSubmitting(true);
 
     try {
-      // Generate UUID if not provided
-      const uuid = formData.uuid || `mock-uuid-${Date.now()}`;
-
-      // Prepare data based on requested scope
-      const scopeFields = scope.split(" ");
-      const mockData: Record<string, string> = {
-        timestamp: Date.now().toString(),
-      };
-
-      // Only include fields that are in the requested scope
-      if (scopeFields.includes("userid")) {
-        mockData.Userid = formData.userid;
-      }
-      if (scopeFields.includes("name")) {
-        mockData.name = formData.name;
-      }
-      if (scopeFields.includes("inschool")) {
-        mockData.inschool = formData.inschool;
-      }
-      if (scopeFields.includes("uuid")) {
-        mockData.uuid = uuid;
-      }
+      const mockData = buildMockAuthPayload(formData, scope);
 
       // Generate authorization code
       const code = crypto.randomUUID();
@@ -82,7 +88,7 @@ function MockAuthContent() {
       if (state) {
         callbackUrl.searchParams.set("state", state);
       }
-      window.location.href = callbackUrl.toString();
+      window.location.assign(callbackUrl.toString());
     } catch (error) {
       console.error("Error during mock OAuth:", error);
       setIsSubmitting(false);
