@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useSyncExternalStore,
 } from "react";
 
@@ -77,7 +78,9 @@ function getResolvedServerSnapshot(): "light" | "dark" {
   return "light";
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+export function ThemeProvider({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -104,8 +107,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     themeListeners.forEach((listener) => listener());
   }, []);
 
+  const contextValue = useMemo(
+    () => ({ theme, resolvedTheme, setTheme }),
+    [theme, resolvedTheme, setTheme],
+  );
+
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
   );

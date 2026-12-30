@@ -163,9 +163,9 @@ export default function VerifyPage() {
                     投票內容
                   </p>
                   <ul className="space-y-1.5 text-[14px] text-text-secondary">
-                    {result.selections.map((selection, index) => (
+                    {result.selections.map((selection) => (
                       <li
-                        key={index}
+                        key={`${result.uuid}-${selection}`}
                         className="rounded-md bg-surface-sunken px-3 py-2"
                       >
                         {selection}

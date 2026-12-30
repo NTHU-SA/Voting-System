@@ -27,6 +27,58 @@ import { useActivity, useUser } from "@/hooks";
 import { API_CONSTANTS } from "@/lib/constants";
 import MarkdownRenderer from "@/components/MarkdownRenderer";
 
+interface ExistingVoteState {
+  hasExistingVote: boolean;
+  error?: string;
+  chooseAllVotes?: Record<string, string>;
+  chooseOneVote?: string;
+}
+
+async function fetchExistingVoteState(
+  activityId: string,
+): Promise<ExistingVoteState> {
+  const localVotes = getVotesByActivityId(activityId);
+  if (localVotes.length === 0) {
+    return { hasExistingVote: false };
+  }
+  if (localVotes.length > 1) {
+    return {
+      hasExistingVote: true,
+      error: API_CONSTANTS.MESSAGES.VOTE_LOCAL_MULTIPLE_TOKENS.join("\n"),
+    };
+  }
+
+  const response = await fetch(`/api/votes/${localVotes[0].token}`, {
+    credentials: "include",
+  });
+  if (!response.ok) {
+    return { hasExistingVote: false };
+  }
+
+  const data = await response.json();
+  if (!data.success || !data.data) {
+    return { hasExistingVote: false };
+  }
+
+  const voteData = data.data;
+  const result: ExistingVoteState = {
+    hasExistingVote: true,
+    error: API_CONSTANTS.MESSAGES.VOTE_ALREADY_SUBMITTED,
+  };
+
+  if (voteData.rule === "choose_all" && voteData.choose_all) {
+    const votes: Record<string, string> = {};
+    voteData.choose_all.forEach((choice: IChoiceAll) => {
+      votes[choice.option_id.toString()] = choice.remark;
+    });
+    result.chooseAllVotes = votes;
+  } else if (voteData.rule === "choose_one" && voteData.choose_one) {
+    result.chooseOneVote = voteData.choose_one;
+  }
+
+  return result;
+}
+
 export default function VotingPage() {
   const params = useParams();
   const router = useRouter();
@@ -61,48 +113,12 @@ export default function VotingPage() {
       }
 
       try {
-        const localVotes = getVotesByActivityId(activityId);
-
-        if (localVotes.length === 0) {
-          if (!cancelled) setLoadingVote(false);
-          return;
-        }
-
-        if (localVotes.length > 1) {
-          if (!cancelled) {
-            setError(
-              API_CONSTANTS.MESSAGES.VOTE_LOCAL_MULTIPLE_TOKENS.join("\n"),
-            );
-            setHasExistingVote(true);
-            setLoadingVote(false);
-          }
-          return;
-        }
-
-        const token = localVotes[0].token;
-        const response = await fetch(`/api/votes/${token}`, {
-          credentials: "include",
-        });
-
-        if (response.ok && !cancelled) {
-          const data = await response.json();
-          if (data.success && data.data && !cancelled) {
-            const voteData = data.data;
-
-            if (voteData.rule === "choose_all" && voteData.choose_all) {
-              const votes: Record<string, string> = {};
-              voteData.choose_all.forEach((choice: IChoiceAll) => {
-                votes[choice.option_id.toString()] = choice.remark;
-              });
-              setChooseAllVotes(votes);
-            } else if (voteData.rule === "choose_one" && voteData.choose_one) {
-              setChooseOneVote(voteData.choose_one);
-            }
-
-            setHasExistingVote(true);
-            setError(API_CONSTANTS.MESSAGES.VOTE_ALREADY_SUBMITTED);
-          }
-        }
+        const state = await fetchExistingVoteState(activityId);
+        if (cancelled) return;
+        if (state.chooseAllVotes) setChooseAllVotes(state.chooseAllVotes);
+        if (state.chooseOneVote) setChooseOneVote(state.chooseOneVote);
+        if (state.hasExistingVote) setHasExistingVote(true);
+        if (state.error) setError(state.error);
       } catch (err) {
         console.error("Error loading existing vote:", err);
       } finally {
@@ -110,7 +126,7 @@ export default function VotingPage() {
       }
     };
 
-    loadExistingVote();
+    void loadExistingVote();
 
     return () => {
       cancelled = true;
@@ -178,14 +194,12 @@ export default function VotingPage() {
         router.push(
           `/vote/${activityId}/completion?token=${data.data.token}&name=${encodeURIComponent(activity.name)}`,
         );
+      } else if (data.error === "User has already voted") {
+        setError(
+          API_CONSTANTS.MESSAGES.VOTE_ALREADY_VOTED_NO_TOKEN.join("\n"),
+        );
       } else {
-        if (data.error === "User has already voted") {
-          setError(
-            API_CONSTANTS.MESSAGES.VOTE_ALREADY_VOTED_NO_TOKEN.join("\n"),
-          );
-        } else {
-          setError(data.error || "投票失敗");
-        }
+        setError(data.error || "投票失敗");
       }
     } catch (err) {
       console.error("Error submitting vote:", err);
@@ -264,13 +278,11 @@ export default function VotingPage() {
                 </p>
               </div>
               <ul className="list-inside list-disc space-y-1 text-[14px] text-text-secondary">
-                {candidate.personal_experiences.map(
-                  (exp: string, idx: number) => (
-                    <li key={idx}>
-                      <MarkdownRenderer content={exp} className="break-words" />
-                    </li>
-                  ),
-                )}
+                {candidate.personal_experiences.map((exp: string) => (
+                  <li key={`${candidate.name}-exp-${exp}`}>
+                    <MarkdownRenderer content={exp} className="break-words" />
+                  </li>
+                ))}
               </ul>
             </div>
           )}
@@ -288,16 +300,14 @@ export default function VotingPage() {
                 </p>
               </div>
               <ul className="list-inside list-disc space-y-1 text-[14px] text-text-secondary">
-                {candidate.political_opinions.map(
-                  (opinion: string, idx: number) => (
-                    <li key={idx}>
-                      <MarkdownRenderer
-                        content={opinion}
-                        className="break-words"
-                      />
-                    </li>
-                  ),
-                )}
+                {candidate.political_opinions.map((opinion: string) => (
+                  <li key={`${candidate.name}-op-${opinion}`}>
+                    <MarkdownRenderer
+                      content={opinion}
+                      className="break-words"
+                    />
+                  </li>
+                ))}
               </ul>
             </div>
           )}
@@ -385,7 +395,9 @@ export default function VotingPage() {
                       <strong className="font-medium text-text-primary">
                         投票說明：
                       </strong>
-                      請對每位候選人表達您的意見（支持、反對或無意見）。
+                      <span>
+                        請對每位候選人表達您的意見（支持、反對或無意見）。
+                      </span>
                     </span>
                   </div>
                 </CardContent>
@@ -443,12 +455,14 @@ export default function VotingPage() {
                   <Separator />
                   <CardContent className="pt-5">
                     {option.candidate && renderCandidate(option.candidate)}
-                    {option.vice &&
-                      option.vice.map((vice, viceIndex) => (
-                        <div key={viceIndex} className="mt-3">
-                          {renderCandidate(vice)}
-                        </div>
-                      ))}
+                    {option.vice?.map((vice) => (
+                      <div
+                        key={`${option._id}-vice-${vice.name}-${vice.department || ""}`}
+                        className="mt-3"
+                      >
+                        {renderCandidate(vice)}
+                      </div>
+                    ))}
 
                     {/* Vote Selection */}
                     <fieldset className="mt-5 border-t border-border pt-5">

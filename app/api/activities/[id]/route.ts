@@ -52,6 +52,28 @@ export async function GET(
   }
 }
 
+function buildActivityUpdateData(body: {
+  name?: unknown;
+  type?: unknown;
+  description?: unknown;
+  rule?: unknown;
+  open_from?: string;
+  open_to?: string;
+}): Record<string, unknown> {
+  const updateData: Record<string, unknown> = {
+    updated_at: new Date(),
+  };
+
+  if (body.name) updateData.name = body.name;
+  if (body.type) updateData.type = body.type;
+  if (body.description !== undefined) updateData.description = body.description;
+  if (body.rule) updateData.rule = body.rule;
+  if (body.open_from) updateData.open_from = new Date(body.open_from);
+  if (body.open_to) updateData.open_to = new Date(body.open_to);
+
+  return updateData;
+}
+
 // PUT /api/activities/[id] - Update activity (Admin only)
 export async function PUT(
   request: NextRequest,
@@ -73,7 +95,7 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const { name, type, description, rule, open_from, open_to } = body;
+    const { rule, open_from, open_to } = body;
 
     // Validate rule if provided
     if (rule && !isValidRule(rule)) {
@@ -82,25 +104,16 @@ export async function PUT(
 
     // Validate dates if provided
     if (open_from && open_to) {
-      const openFrom = new Date(open_from);
-      const openTo = new Date(open_to);
-
-      const dateValidation = validateDateRange(openFrom, openTo);
+      const dateValidation = validateDateRange(
+        new Date(open_from),
+        new Date(open_to),
+      );
       if (!dateValidation.valid) {
         return createErrorResponse(dateValidation.error!);
       }
     }
 
-    const updateData: Record<string, unknown> = {
-      updated_at: new Date(),
-    };
-
-    if (name) updateData.name = name;
-    if (type) updateData.type = type;
-    if (description !== undefined) updateData.description = description;
-    if (rule) updateData.rule = rule;
-    if (open_from) updateData.open_from = new Date(open_from);
-    if (open_to) updateData.open_to = new Date(open_to);
+    const updateData = buildActivityUpdateData(body);
 
     const activity = await Activity.findByIdAndUpdate(id, updateData, {
       new: true,

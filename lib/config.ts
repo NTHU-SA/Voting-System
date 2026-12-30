@@ -33,7 +33,7 @@ export function isProduction(): boolean {
  * Get the application port
  */
 export function getPort(): number {
-  return parseInt(process.env.PORT || "3000", 10);
+  return Number.parseInt(process.env.PORT || "3000", 10);
 }
 
 /**

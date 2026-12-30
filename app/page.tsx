@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useActivities } from "@/hooks";
 
-function ScallopedCircleIcon({ className }: { className?: string }) {
+function ScallopedCircleIcon({ className }: Readonly<{ className?: string }>) {
   // 投票系統代表形狀：扇貝圓（柔軟系），使用 primary 單色填滿
   return (
     <svg

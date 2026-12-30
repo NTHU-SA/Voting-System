@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
 
-function FacebookIcon({ className }: { className?: string }) {
+function FacebookIcon({ className }: Readonly<{ className?: string }>) {
   return (
     <svg
       role="img"
@@ -17,7 +17,7 @@ function FacebookIcon({ className }: { className?: string }) {
   );
 }
 
-function InstagramIcon({ className }: { className?: string }) {
+function InstagramIcon({ className }: Readonly<{ className?: string }>) {
   return (
     <svg
       role="img"
@@ -31,7 +31,7 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-function GitHubIcon({ className }: { className?: string }) {
+function GitHubIcon({ className }: Readonly<{ className?: string }>) {
   return (
     <svg
       role="img"

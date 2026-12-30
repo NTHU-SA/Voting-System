@@ -11,7 +11,7 @@ interface MockAuthData {
 }
 
 class MockAuthStore {
-  private store: Map<string, MockAuthData>;
+  private readonly store: Map<string, MockAuthData>;
 
   constructor() {
     // Use globalThis to survive hot reloads in development

@@ -88,8 +88,12 @@ export default function Header() {
     { href: "/verify", label: "公開驗票", match: pathname?.startsWith("/verify") },
   ];
 
-  const ThemeIcon =
-    theme === "dark" ? Moon : theme === "light" ? Sun : Monitor;
+  let ThemeIcon = Monitor;
+  if (theme === "dark") {
+    ThemeIcon = Moon;
+  } else if (theme === "light") {
+    ThemeIcon = Sun;
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-surface">

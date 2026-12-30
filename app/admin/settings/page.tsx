@@ -94,7 +94,7 @@ export default function AdminSettingsPage() {
       }
       setStudentId("");
       setName("");
-      fetchAdmins();
+      await fetchAdmins();
     } catch {
       setError("新增管理員失敗");
     }
@@ -115,11 +115,51 @@ export default function AdminSettingsPage() {
         setError(data.error || "刪除管理員失敗");
         return;
       }
-      fetchAdmins();
+      await fetchAdmins();
     } catch {
       setError("刪除管理員失敗");
     }
   };
+
+  let adminListContent: React.ReactNode;
+  if (loading) {
+    adminListContent = (
+      <p className="text-[14px] text-text-tertiary">載入中...</p>
+    );
+  } else if (admins.length === 0) {
+    adminListContent = (
+      <p className="text-[14px] text-text-tertiary">尚無資料</p>
+    );
+  } else {
+    adminListContent = (
+      <div className="space-y-2">
+        {admins.map((admin) => (
+          <div
+            key={admin.student_id}
+            className="flex items-center justify-between gap-3 rounded-md border border-border px-3.5 py-2.5"
+          >
+            <div className="min-w-0">
+              <p className="font-code-zero font-medium text-text-primary">
+                {admin.student_id}
+              </p>
+              {admin.name && (
+                <p className="text-[14px] text-text-tertiary">{admin.name}</p>
+              )}
+            </div>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => handleDelete(admin.student_id)}
+              aria-label={`移除管理員 ${admin.student_id}`}
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              移除
+            </Button>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -147,7 +187,7 @@ export default function AdminSettingsPage() {
           <Card className="mb-6">
             <CardContent className="space-y-2 py-4">
               <p className="text-[14px] text-text-secondary">
-                ROOT_ADMIN：
+                <span>ROOT_ADMIN：</span>
                 <span className="font-code-zero font-medium text-text-primary">
                   {rootAdmin || "未設定"}
                 </span>
@@ -207,42 +247,7 @@ export default function AdminSettingsPage() {
               <CardTitle>管理員列表</CardTitle>
             </CardHeader>
             <Separator />
-            <CardContent className="pt-5">
-              {loading ? (
-                <p className="text-[14px] text-text-tertiary">載入中...</p>
-              ) : admins.length === 0 ? (
-                <p className="text-[14px] text-text-tertiary">尚無資料</p>
-              ) : (
-                <div className="space-y-2">
-                  {admins.map((admin) => (
-                    <div
-                      key={admin.student_id}
-                      className="flex items-center justify-between gap-3 rounded-md border border-border px-3.5 py-2.5"
-                    >
-                      <div className="min-w-0">
-                        <p className="font-code-zero font-medium text-text-primary">
-                          {admin.student_id}
-                        </p>
-                        {admin.name && (
-                          <p className="text-[14px] text-text-tertiary">
-                            {admin.name}
-                          </p>
-                        )}
-                      </div>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => handleDelete(admin.student_id)}
-                        aria-label={`移除管理員 ${admin.student_id}`}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        移除
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
+            <CardContent className="pt-5">{adminListContent}</CardContent>
           </Card>
         </div>
       </main>

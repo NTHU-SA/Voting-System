@@ -487,13 +487,10 @@ function ActivityDetailPageContent() {
         )}
 
         {successMessage && (
-          <div
-            role="status"
-            className="mb-6 flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-3 text-[14px] text-success-text"
-          >
+          <output className="mb-6 flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-3 text-[14px] text-success-text">
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <p className="text-text-primary">{successMessage}</p>
-          </div>
+          </output>
         )}
 
         {/* Edit Activity Form */}
@@ -543,7 +540,7 @@ function ActivityDetailPageContent() {
           <CardContent className="pt-6">
             <div className="space-y-4">
               <p className="text-[14px] text-text-secondary">
-                合格選民數：
+                <span>合格選民數：</span>
                 <span className="tabular-nums font-medium text-text-primary">
                   {voterCount}
                 </span>
@@ -704,21 +701,23 @@ function ActivityDetailPageContent() {
                             </div>
                           )}
 
-                          {option.vice &&
-                            option.vice.map((vice, viceIndex) => (
-                              <div key={viceIndex} className="ml-4 mb-1 text-sm">
+                          {option.vice?.map((vice, viceIndex) => (
+                            <div
+                              key={`${option._id}-vice-${vice.name}-${vice.department || ""}`}
+                              className="ml-4 mb-1 text-sm"
+                            >
+                              <span className="text-muted-foreground">
+                                副選 {viceIndex + 1}:{" "}
+                              </span>
+                              <span>{vice.name}</span>
+                              {vice.department && (
                                 <span className="text-muted-foreground">
-                                  副選 {viceIndex + 1}:{" "}
+                                  {" "}
+                                  ({vice.department})
                                 </span>
-                                <span>{vice.name}</span>
-                                {vice.department && (
-                                  <span className="text-muted-foreground">
-                                    {" "}
-                                    ({vice.department})
-                                  </span>
-                                )}
-                              </div>
-                            ))}
+                              )}
+                            </div>
+                          ))}
                         </div>
 
                         <div className="flex gap-2">

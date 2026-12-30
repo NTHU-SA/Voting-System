@@ -37,7 +37,7 @@ export default function CertificatePage() {
     getClientSnapshot,
     getServerSnapshot,
   );
-  const [savedHistory, setVotingHistory] = useState<VotingHistory | null>(null);
+  const [savedHistory, setSavedHistory] = useState<VotingHistory | null>(null);
   const votingHistory =
     savedHistory ?? (isHydrated ? loadVotingHistory() : null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -45,7 +45,7 @@ export default function CertificatePage() {
   const { user: userInfo } = useUser();
 
   const handleCopyToken = (token: string, index: number) => {
-    navigator.clipboard.writeText(token);
+    void navigator.clipboard.writeText(token);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 2000);
   };
@@ -57,7 +57,7 @@ export default function CertificatePage() {
   const handleClearHistory = () => {
     if (window.confirm(API_CONSTANTS.MESSAGES.CONFIRM_CLEAR_ALL_HISTORY)) {
       clearVotingHistory();
-      setVotingHistory({ votedActivityIds: [], votes: [] });
+      setSavedHistory({ votedActivityIds: [], votes: [] });
     }
   };
 
@@ -66,7 +66,7 @@ export default function CertificatePage() {
       window.confirm(API_CONSTANTS.MESSAGES.CONFIRM_REMOVE_VOTE(activityName))
     ) {
       const updatedHistory = removeVoteRecordByToken(token);
-      setVotingHistory(updatedHistory);
+      setSavedHistory(updatedHistory);
     }
   };
 
@@ -168,7 +168,7 @@ export default function CertificatePage() {
               <div className="space-y-4">
                 {votingHistory.votes.map((vote, index) => (
                   <div
-                    key={vote.token || index}
+                    key={vote.token}
                     className="rounded-lg border border-border bg-surface p-4"
                   >
                     <div className="mb-3 flex items-start justify-between gap-2">
@@ -183,7 +183,7 @@ export default function CertificatePage() {
                           </h2>
                         </div>
                         <p className="text-[14px] text-text-secondary">
-                          學號：
+                          <span>學號：</span>
                           <span className="font-code-zero">{vote.studentId}</span>
                         </p>
                         <p className="tabular-nums text-[14px] text-text-tertiary">

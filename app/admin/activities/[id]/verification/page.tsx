@@ -76,7 +76,7 @@ function VerificationPageContent() {
   };
 
   useAdminAccess(() => {
-    fetchVerificationData();
+    void fetchVerificationData();
   });
 
   const handleSearch = (e: React.FormEvent) => {
@@ -119,7 +119,7 @@ function VerificationPageContent() {
     link.style.visibility = "hidden";
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+    link.remove();
   };
 
   if (loading) {
@@ -210,10 +210,7 @@ function VerificationPageContent() {
 
               {/* Search Result */}
               {searchResult && (
-                <div
-                  role="status"
-                  className="flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-3 text-[14px]"
-                >
+                <output className="flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-3 text-[14px]">
                   {searchResult === "found" ? (
                     <>
                       <CheckCircle2
@@ -235,7 +232,7 @@ function VerificationPageContent() {
                       </p>
                     </>
                   )}
-                </div>
+                </output>
               )}
             </form>
           </CardContent>

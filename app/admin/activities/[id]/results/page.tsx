@@ -66,7 +66,7 @@ function ResultsPageContent() {
   };
 
   useAdminAccess(() => {
-    fetchStats();
+    void fetchStats();
   });
 
   if (loading) {
@@ -303,7 +303,7 @@ function ResultsPageContent() {
                                 aria-hidden="true"
                                 className="h-2 w-2 rounded-full bg-success"
                               />
-                              支持
+                              <span>支持</span>
                             </span>
                             <span className="tabular-nums font-medium text-text-primary">
                               {option.support} ({supportPercent.toFixed(1)}%)
@@ -324,7 +324,7 @@ function ResultsPageContent() {
                                 aria-hidden="true"
                                 className="h-2 w-2 rounded-full bg-danger"
                               />
-                              反對
+                              <span>反對</span>
                             </span>
                             <span className="tabular-nums font-medium text-text-primary">
                               {option.oppose} ({opposePercent.toFixed(1)}%)
@@ -345,7 +345,7 @@ function ResultsPageContent() {
                                 aria-hidden="true"
                                 className="h-2 w-2 rounded-full bg-text-muted"
                               />
-                              無意見
+                              <span>無意見</span>
                             </span>
                             <span className="tabular-nums font-medium text-text-primary">
                               {option.neutral} ({neutralPercent.toFixed(1)}%)

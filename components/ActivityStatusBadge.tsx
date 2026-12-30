@@ -11,7 +11,9 @@ interface ActivityStatusBadgeProps {
  * ActivityStatusBadge component
  * Renders an inline 8px status dot + text label per the Neutral Tool UI feedback spec.
  */
-export function ActivityStatusBadge({ activity }: ActivityStatusBadgeProps) {
+export function ActivityStatusBadge({
+  activity,
+}: Readonly<ActivityStatusBadgeProps>) {
   const status = getActivityStatus(activity);
 
   switch (status) {
@@ -22,7 +24,7 @@ export function ActivityStatusBadge({ activity }: ActivityStatusBadgeProps) {
             aria-hidden="true"
             className="h-2 w-2 rounded-full bg-warning"
           />
-          即將開始
+          <span>即將開始</span>
         </span>
       );
     case "ended":
@@ -32,7 +34,7 @@ export function ActivityStatusBadge({ activity }: ActivityStatusBadgeProps) {
             aria-hidden="true"
             className="h-2 w-2 rounded-full bg-text-muted"
           />
-          已結束
+          <span>已結束</span>
         </span>
       );
     case "active":
@@ -42,7 +44,7 @@ export function ActivityStatusBadge({ activity }: ActivityStatusBadgeProps) {
             aria-hidden="true"
             className="h-2 w-2 rounded-full bg-success"
           />
-          進行中
+          <span>進行中</span>
         </span>
       );
   }

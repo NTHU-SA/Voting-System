@@ -15,11 +15,11 @@ export function validateDateRange(
   openFrom: Date,
   openTo: Date,
 ): { valid: boolean; error?: string } {
-  if (isNaN(openFrom.getTime())) {
+  if (Number.isNaN(openFrom.getTime())) {
     return { valid: false, error: API_CONSTANTS.ERRORS.INVALID_DATE_FORMAT };
   }
 
-  if (isNaN(openTo.getTime())) {
+  if (Number.isNaN(openTo.getTime())) {
     return { valid: false, error: API_CONSTANTS.ERRORS.INVALID_DATE_FORMAT };
   }
 
@@ -39,13 +39,13 @@ export function validatePagination(params: {
 }): { limit: number; skip: number } {
   const limit = Math.min(
     Math.max(
-      parseInt(params.limit || String(API_CONSTANTS.DEFAULT_LIMIT)),
+      Number.parseInt(params.limit || String(API_CONSTANTS.DEFAULT_LIMIT), 10),
       API_CONSTANTS.MIN_LIMIT,
     ),
     API_CONSTANTS.MAX_LIMIT,
   );
   const skip = Math.max(
-    parseInt(params.skip || String(API_CONSTANTS.DEFAULT_SKIP)),
+    Number.parseInt(params.skip || String(API_CONSTANTS.DEFAULT_SKIP), 10),
     API_CONSTANTS.MIN_SKIP,
   );
 

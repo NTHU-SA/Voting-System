@@ -12,10 +12,10 @@ const customJestConfig = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
   },
-  modulePathIgnorePatterns: ["[/\\\\]\\.next[/\\\\]"],
+  modulePathIgnorePatterns: [String.raw`[/\\]\.next[/\\]`],
   testPathIgnorePatterns: [
-    "[/\\\\]node_modules[/\\\\]",
-    "[/\\\\]\\.next[/\\\\]",
+    String.raw`[/\\]node_modules[/\\]`,
+    String.raw`[/\\]\.next[/\\]`,
   ],
   // Transform ESM modules from bson, mongodb, and mongoose packages
   // These packages use ESM exports which need to be transformed for Jest

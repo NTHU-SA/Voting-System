@@ -3,6 +3,7 @@
 
 // Form representation of Candidate (with string fields for textarea inputs)
 export interface CandidateForm {
+  _formId?: string;
   name: string;
   department: string;
   college: string;
@@ -13,6 +14,7 @@ export interface CandidateForm {
 }
 
 export interface OptionFormData {
+  _formId?: string;
   label: string;
   candidate: CandidateForm;
   vice: CandidateForm[];

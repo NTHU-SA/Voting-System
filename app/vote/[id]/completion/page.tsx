@@ -30,6 +30,86 @@ export default function CompletionPage() {
     allActivities.length > 0 &&
     allActivities.every((act) => votedActivityIds.includes(act._id));
 
+  let nextStepsContent: React.ReactNode;
+  if (allVoted) {
+    nextStepsContent = (
+      <div className="space-y-4">
+        <div className="flex items-start gap-3 rounded-lg bg-surface-sunken px-4 py-3 text-[14px] text-text-secondary">
+          <CheckCircle2
+            className="mt-0.5 h-5 w-5 shrink-0 text-success-text"
+            aria-hidden="true"
+          />
+          <div>
+            <p className="font-semibold text-text-primary">
+              已完成所有開放中的投票活動
+            </p>
+            <p className="mt-0.5 text-text-secondary">
+              感謝您的參與，您可以前往檢視或保存投票證明。
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button
+            size="lg"
+            variant="secondary"
+            className="flex-1"
+            onClick={() => router.push("/vote")}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            返回投票列表
+          </Button>
+          <Button
+            size="lg"
+            className="flex-1"
+            onClick={() => router.push("/vote/certificate")}
+          >
+            查看投票證明
+          </Button>
+        </div>
+      </div>
+    );
+  } else if (nextActivity) {
+    nextStepsContent = (
+      <div className="space-y-4">
+        <div className="rounded-lg bg-surface-sunken px-4 py-3">
+          <p className="text-[13px] text-text-tertiary">下一個投票活動</p>
+          <p className="mt-0.5 text-[15px] font-medium text-text-primary">
+            {nextActivity.name}
+          </p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button
+            size="lg"
+            variant="secondary"
+            className="flex-1"
+            onClick={() => router.push("/vote")}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            返回投票列表
+          </Button>
+          <Button
+            size="lg"
+            className="flex-1"
+            onClick={() => router.push(`/vote/${nextActivity._id}`)}
+          >
+            繼續投票
+          </Button>
+        </div>
+      </div>
+    );
+  } else {
+    nextStepsContent = (
+      <Button
+        size="lg"
+        className="w-full"
+        onClick={() => router.push("/vote")}
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        返回投票列表
+      </Button>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <Header />
@@ -102,78 +182,7 @@ export default function CompletionPage() {
           )}
 
           {/* Next Steps */}
-          {allVoted ? (
-            <div className="space-y-4">
-              <div className="flex items-start gap-3 rounded-lg bg-surface-sunken px-4 py-3 text-[14px] text-text-secondary">
-                <CheckCircle2
-                  className="mt-0.5 h-5 w-5 shrink-0 text-success-text"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-semibold text-text-primary">
-                    已完成所有開放中的投票活動
-                  </p>
-                  <p className="mt-0.5 text-text-secondary">
-                    感謝您的參與，您可以前往檢視或保存投票證明。
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  className="flex-1"
-                  onClick={() => router.push("/vote")}
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  返回投票列表
-                </Button>
-                <Button
-                  size="lg"
-                  className="flex-1"
-                  onClick={() => router.push("/vote/certificate")}
-                >
-                  查看投票證明
-                </Button>
-              </div>
-            </div>
-          ) : nextActivity ? (
-            <div className="space-y-4">
-              <div className="rounded-lg bg-surface-sunken px-4 py-3">
-                <p className="text-[13px] text-text-tertiary">下一個投票活動</p>
-                <p className="mt-0.5 text-[15px] font-medium text-text-primary">
-                  {nextActivity.name}
-                </p>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  className="flex-1"
-                  onClick={() => router.push("/vote")}
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  返回投票列表
-                </Button>
-                <Button
-                  size="lg"
-                  className="flex-1"
-                  onClick={() => router.push(`/vote/${nextActivity._id}`)}
-                >
-                  繼續投票
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <Button
-              size="lg"
-              className="w-full"
-              onClick={() => router.push("/vote")}
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              返回投票列表
-            </Button>
-          )}
+          {nextStepsContent}
         </div>
       </main>
 

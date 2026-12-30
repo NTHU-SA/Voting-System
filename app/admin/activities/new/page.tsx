@@ -57,7 +57,7 @@ function NewActivityWizard() {
         router.push("/?error=auth_failed");
       }
     };
-    checkAdminAccess();
+    void checkAdminAccess();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
