@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import {
   Trash2,
   Plus,
   AlertCircle,
+  CheckCircle2,
   Edit,
   BarChart3,
   ClipboardCheck,
@@ -46,17 +48,33 @@ function ActivityDetailPageContent() {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [voterCsvFile, setVoterCsvFile] = useState<File | null>(null);
-  const [voterCount, setVoterCount] = useState<number>(0);
+  const [fetchedVoterCount, setFetchedVoterCount] = useState<number | null>(
+    null,
+  );
+  const voterCount =
+    fetchedVoterCount ?? activity?.eligible_voters_count ?? 0;
 
-  // Edit form state
-  const [formData, setFormData] = useState({
-    name: "",
-    type: "",
-    description: "",
-    rule: "choose_one" as "choose_one" | "choose_all",
-    open_from: "",
-    open_to: "",
-  });
+  // Edit form overrides merged on top of loaded activity values
+  const [formOverrides, setFormOverrides] = useState<
+    Partial<{
+      name: string;
+      type: string;
+      description: string;
+      rule: "choose_one" | "choose_all";
+      open_from: string;
+      open_to: string;
+    }>
+  >({});
+
+  const formData = {
+    name: activity?.name ?? "",
+    type: activity?.type ?? "",
+    description: activity?.description ?? "",
+    rule: (activity?.rule ?? "choose_one") as "choose_one" | "choose_all",
+    open_from: activity ? toDateTimeLocalString(activity.open_from) : "",
+    open_to: activity ? toDateTimeLocalString(activity.open_to) : "",
+    ...formOverrides,
+  };
 
   // New/Edit option form state
   const [showNewOption, setShowNewOption] = useState(false);
@@ -66,21 +84,6 @@ function ActivityDetailPageContent() {
   // Check admin access
   useAdminAccess();
 
-  // Update form data when activity loads
-  useEffect(() => {
-    if (activity) {
-      setFormData({
-        name: activity.name,
-        type: activity.type,
-        description: activity.description || "",
-        rule: activity.rule,
-        open_from: toDateTimeLocalString(activity.open_from),
-        open_to: toDateTimeLocalString(activity.open_to),
-      });
-      setVoterCount(activity.eligible_voters_count || 0);
-    }
-  }, [activity]);
-
   const fetchVoterStats = useCallback(async () => {
     try {
       const response = await fetch(`/api/activities/${activityId}/voters`, {
@@ -88,7 +91,7 @@ function ActivityDetailPageContent() {
       });
       const data = await response.json();
       if (data.success) {
-        setVoterCount(data.data.eligible_voters_count || 0);
+        setFetchedVoterCount(data.data.eligible_voters_count || 0);
       } else {
         setError(data.error || "無法載入選民名冊統計");
       }
@@ -99,8 +102,30 @@ function ActivityDetailPageContent() {
   }, [activityId]);
 
   useEffect(() => {
-    fetchVoterStats();
-  }, [fetchVoterStats]);
+    let cancelled = false;
+    fetch(`/api/activities/${activityId}/voters`, {
+      credentials: "include",
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (cancelled) return;
+        if (data.success) {
+          setFetchedVoterCount(data.data.eligible_voters_count || 0);
+        } else {
+          setError(data.error || "無法載入選民名冊統計");
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.error("Error fetching voter stats:", err);
+          setError("無法載入選民名冊統計");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activityId]);
 
   const handleActivityChange = (
     e: React.ChangeEvent<
@@ -108,7 +133,7 @@ function ActivityDetailPageContent() {
     >
   ) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormOverrides((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleUpdateActivity = async (e: React.FormEvent) => {
@@ -138,6 +163,7 @@ function ActivityDetailPageContent() {
 
       if (data.success) {
         setSuccessMessage("活動資訊已更新");
+        setFormOverrides({});
         await refetch();
       } else {
         setError(data.error || "更新活動失敗");
@@ -383,64 +409,67 @@ function ActivityDetailPageContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="flex min-h-screen flex-col bg-background">
         <Header />
-        <main className="container mx-auto max-w-7xl px-6 py-12">
+        <main className="page-container flex-1 py-12">
           <Loading text="載入中..." />
         </main>
+        <Footer />
       </div>
     );
   }
 
   if (!activity) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="flex min-h-screen flex-col bg-background">
         <Header />
-        <main className="container mx-auto max-w-7xl px-6 py-8">
-          <Card>
-            <CardContent className="flex items-center gap-2 py-8">
-              <AlertCircle className="h-5 w-5 text-destructive" />
-              <p className="text-destructive">找不到活動</p>
-            </CardContent>
-          </Card>
+        <main className="page-container flex-1 py-8">
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-4 text-[14px] text-danger-text"
+          >
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <p className="text-text-secondary">找不到活動</p>
+          </div>
         </main>
+        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <main className="container mx-auto max-w-7xl px-6 py-8">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <Button variant="outline" asChild className="shrink-0">
+      <main className="page-container flex-1 py-8 md:py-10">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <Button variant="secondary" asChild className="shrink-0">
             <Link href="/admin">
-              <ArrowLeft className="sm:mr-2 h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">返回後台</span>
             </Link>
           </Button>
 
-          <div className="flex gap-2">
-            <Button variant="outline" asChild className="shrink-0">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" asChild className="shrink-0">
               <Link
                 href={`/vote/${activityId}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="預覽活動（新視窗開啟）"
               >
-                <Eye className="sm:mr-2 h-4 w-4" />
-                <span className="sm:inline">預覽活動（新視窗）</span>
+                <Eye className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">預覽活動</span>
               </Link>
             </Button>
-            <Button variant="outline" asChild className="shrink-0">
+            <Button variant="secondary" asChild className="shrink-0">
               <Link href={`/admin/activities/${activityId}/results`}>
-                <BarChart3 className="sm:mr-2 h-4 w-4" />
-                <span className="sm:inline">查看統計</span>
+                <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                <span>查看統計</span>
               </Link>
             </Button>
-            <Button variant="outline" asChild className="shrink-0">
+            <Button variant="secondary" asChild className="shrink-0">
               <Link href={`/admin/activities/${activityId}/verification`}>
-                <ClipboardCheck className="sm:mr-2 h-4 w-4" />
+                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">驗票</span>
               </Link>
             </Button>
@@ -448,21 +477,23 @@ function ActivityDetailPageContent() {
         </div>
 
         {error && (
-          <Card className="mb-6 border-destructive bg-destructive/10">
-            <CardContent className="flex items-center gap-2 py-4">
-              <AlertCircle className="h-5 w-5 text-destructive" />
-              <p className="text-destructive">{error}</p>
-            </CardContent>
-          </Card>
+          <div
+            role="alert"
+            className="mb-6 flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-3 text-[14px] text-danger-text"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <p className="text-text-secondary">{error}</p>
+          </div>
         )}
 
         {successMessage && (
-          <Card className="mb-6 border-green-500 bg-green-50">
-            <CardContent className="flex items-center gap-2 py-4">
-              <AlertCircle className="h-5 w-5 text-green-600" />
-              <p className="text-green-600">{successMessage}</p>
-            </CardContent>
-          </Card>
+          <div
+            role="status"
+            className="mb-6 flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-3 text-[14px] text-success-text"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <p className="text-text-primary">{successMessage}</p>
+          </div>
         )}
 
         {/* Edit Activity Form */}
@@ -511,8 +542,11 @@ function ActivityDetailPageContent() {
           <Separator />
           <CardContent className="pt-6">
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">
-                合格選民數：{voterCount}
+              <p className="text-[14px] text-text-secondary">
+                合格選民數：
+                <span className="tabular-nums font-medium text-text-primary">
+                  {voterCount}
+                </span>
               </p>
               <Input
                 type="file"
@@ -720,6 +754,7 @@ function ActivityDetailPageContent() {
           </CardContent>
         </Card>
       </main>
+      <Footer />
     </div>
   );
 }

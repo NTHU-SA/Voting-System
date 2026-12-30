@@ -18,11 +18,13 @@ function LoginContent() {
 
   return (
     <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle className="text-center text-2xl">登入系統</CardTitle>
+      <CardHeader className="text-center">
+        <CardTitle className="font-feature-wordmark text-[22px] font-semibold">
+          登入系統
+        </CardTitle>
       </CardHeader>
-      <CardContent className="py-12">
-        <Loading text="正在重定向到登入頁面..." />
+      <CardContent className="py-10">
+        <Loading text="正在導向校務資訊系統登入..." />
       </CardContent>
     </Card>
   );

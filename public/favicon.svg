@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect width="32" height="32" rx="6" fill="#6E619C"/>
+  <!-- Ballot card with check mark -->
+  <path d="M11 6.5h10a1.5 1.5 0 0 1 1.5 1.5v10h-13V8a1.5 1.5 0 0 1 1.5-1.5Z" fill="#FFFFFF"/>
+  <path d="M13 12.2l2 2 4-4" fill="none" stroke="#6E619C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Ballot box -->
+  <path d="M6.5 17.5h19a1.5 1.5 0 0 1 1.5 1.5v5.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V19a1.5 1.5 0 0 1 1.5-1.5Z" fill="#FFFFFF"/>
+  <rect x="9.5" y="19.5" width="13" height="2" rx="1" fill="#6E619C"/>
+</svg>

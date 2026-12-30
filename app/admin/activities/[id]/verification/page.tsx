@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import {
   Card,
   CardContent,
@@ -23,7 +24,9 @@ import {
   AlertCircle,
   Download,
   ListChecks,
+  Info,
 } from "lucide-react";
+import { useAdminAccess } from "@/hooks";
 import { formatDateTime } from "@/utils/formatDate";
 
 interface VerificationData {
@@ -49,29 +52,6 @@ function VerificationPageContent() {
     "found" | "not-found" | null
   >(null);
 
-  useEffect(() => {
-    checkAdminAccess();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activityId]);
-
-  const checkAdminAccess = async () => {
-    try {
-      const response = await fetch("/api/auth/check");
-      const authData = await response.json();
-
-      if (!authData.authenticated || !authData.user?.isAdmin) {
-        // Not authenticated or not an admin, redirect to home
-        window.location.href = "/?error=admin_required";
-        return;
-      }
-
-      fetchVerificationData();
-    } catch (err) {
-      console.error("Error checking admin access:", err);
-      window.location.href = "/?error=auth_failed";
-    }
-  };
-
   const fetchVerificationData = async () => {
     try {
       const response = await fetch(
@@ -94,6 +74,10 @@ function VerificationPageContent() {
       setLoading(false);
     }
   };
+
+  useAdminAccess(() => {
+    fetchVerificationData();
+  });
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,78 +124,86 @@ function VerificationPageContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="flex min-h-screen flex-col bg-background">
         <Header />
-        <main className="container mx-auto max-w-7xl px-6 py-12">
+        <main className="page-container flex-1 py-12">
           <Loading text="載入驗證資料中..." />
         </main>
+        <Footer />
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="flex min-h-screen flex-col bg-background">
         <Header />
-        <main className="container mx-auto max-w-7xl px-6 py-8">
-          <Card className="border-destructive bg-destructive/10">
-            <CardContent className="flex items-center gap-2 py-8">
-              <AlertCircle className="h-5 w-5 text-destructive" />
-              <p className="text-destructive">{error || "無法載入驗證資料"}</p>
-            </CardContent>
-          </Card>
+        <main className="page-container flex-1 py-8">
+          <div
+            role="alert"
+            className="flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-4 text-[14px] text-danger-text"
+          >
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <p className="text-text-secondary">{error || "無法載入驗證資料"}</p>
+          </div>
         </main>
+        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <main className="container mx-auto max-w-7xl px-6 py-8">
+      <main className="page-container flex-1 py-8 md:py-10">
         <div className="mb-6">
-          <Button variant="outline" asChild>
+          <Button variant="secondary" asChild>
             <Link href={`/admin/activities/${activityId}`}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               返回活動管理
             </Link>
           </Button>
         </div>
 
         {/* Overview Card */}
-        <Card className="mb-8">
+        <Card className="mb-6">
           <CardHeader>
-            <CardTitle>投票驗證</CardTitle>
+            <h1 className="font-feature-wordmark text-[22px] font-semibold text-text-primary">
+              投票驗證
+            </h1>
             <CardDescription>驗證投票憑證 UUID 是否已投票</CardDescription>
           </CardHeader>
           <Separator />
-          <CardContent className="pt-6">
-            <div className="mb-6 flex items-center justify-between rounded-lg bg-muted p-4">
+          <CardContent className="pt-5">
+            <div className="mb-5 flex items-center justify-between gap-4 rounded-lg bg-surface-sunken px-4 py-3">
               <div>
-                <p className="text-sm text-muted-foreground">總投票數</p>
-                <p className="text-3xl font-bold">{data.total_votes}</p>
+                <p className="text-[13px] text-text-tertiary">總投票數</p>
+                <p className="tabular-nums text-[28px] font-semibold leading-tight text-text-primary">
+                  {data.total_votes}
+                </p>
               </div>
-              <Button onClick={handleDownloadCSV} variant="outline">
-                <Download className="mr-2 h-4 w-4" />
+              <Button onClick={handleDownloadCSV} variant="secondary">
+                <Download className="h-4 w-4" aria-hidden="true" />
                 下載 CSV
               </Button>
             </div>
 
             {/* Search Form */}
-            <form onSubmit={handleSearch} className="space-y-4">
-              <div className="flex gap-2">
+            <form onSubmit={handleSearch} className="space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <Input
                   type="text"
                   placeholder="輸入投票憑證 UUID 進行查詢..."
+                  aria-label="投票憑證 UUID"
                   value={searchToken}
                   onChange={(e) => {
                     setSearchToken(e.target.value);
                     setSearchResult(null);
                   }}
-                  className="flex-1"
+                  className="font-code-zero flex-1"
                 />
-                <Button type="submit">
-                  <Search className="mr-2 h-4 w-4" />
+                <Button type="submit" className="h-11 sm:h-9">
+                  <Search className="h-4 w-4" aria-hidden="true" />
                   查詢
                 </Button>
               </div>
@@ -219,23 +211,26 @@ function VerificationPageContent() {
               {/* Search Result */}
               {searchResult && (
                 <div
-                  className={`flex items-center gap-2 rounded-md border p-4 ${
-                    searchResult === "found"
-                      ? "border-green-500 bg-green-50 text-green-700"
-                      : "border-red-500 bg-red-50 text-red-700"
-                  }`}
+                  role="status"
+                  className="flex items-center gap-2 rounded-lg bg-surface-sunken px-4 py-3 text-[14px]"
                 >
                   {searchResult === "found" ? (
                     <>
-                      <CheckCircle2 className="h-5 w-5" />
-                      <p className="font-semibold">
-                        此 UUID 已投票！您的投票已被成功記錄。
+                      <CheckCircle2
+                        className="h-5 w-5 shrink-0 text-success-text"
+                        aria-hidden="true"
+                      />
+                      <p className="font-medium text-text-primary">
+                        此 UUID 已投票，投票已被成功記錄。
                       </p>
                     </>
                   ) : (
                     <>
-                      <XCircle className="h-5 w-5" />
-                      <p className="font-semibold">
+                      <XCircle
+                        className="h-5 w-5 shrink-0 text-danger-text"
+                        aria-hidden="true"
+                      />
+                      <p className="font-medium text-text-primary">
                         找不到此 UUID 的投票記錄。
                       </p>
                     </>
@@ -255,67 +250,71 @@ function VerificationPageContent() {
             </CardDescription>
           </CardHeader>
           <Separator />
-          <CardContent className="pt-6">
+          <CardContent className="pt-5">
             {data.voted_tokens.length > 0 ? (
-              <div className="max-h-[600px] space-y-2 overflow-y-auto">
-                 {data.voted_tokens.map((token, index) => (
-                   <div
-                     key={token.uuid}
-                     className="rounded-md border bg-muted/50 p-3 text-sm"
-                   >
-                     <div className="flex items-center justify-between gap-3">
-                       <div className="flex items-center gap-3">
-                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                           {index + 1}
-                         </span>
-                         <code className="rounded bg-background px-2 py-1 font-mono text-xs">
-                           {token.uuid}
-                         </code>
-                       </div>
-                       <span className="text-muted-foreground">
-                         {formatDateTime(token.voted_at)}
-                       </span>
-                     </div>
-                     <div className="mt-2 rounded bg-background/80 p-2">
-                       <p className="mb-1 flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-                         <ListChecks className="h-3 w-3" />
-                         投票內容
-                       </p>
-                       <ul className="space-y-1 text-xs">
-                         {token.selections.map((selection, selectionIndex) => (
-                           <li key={`${token.uuid}-${selectionIndex}`}>{selection}</li>
-                         ))}
-                       </ul>
-                     </div>
-                   </div>
-                 ))}
+              <div className="max-h-[600px] space-y-2.5 overflow-y-auto">
+                {data.voted_tokens.map((token, index) => (
+                  <div
+                    key={token.uuid}
+                    className="rounded-md border border-border bg-surface p-3 text-[14px]"
+                  >
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-[12px] font-medium text-text-secondary">
+                          {index + 1}
+                        </span>
+                        <code className="font-code-zero truncate rounded-sm bg-surface-sunken px-2 py-0.5 text-[13px] text-text-primary">
+                          {token.uuid}
+                        </code>
+                      </div>
+                      <span className="tabular-nums shrink-0 text-[13px] text-text-tertiary">
+                        {formatDateTime(token.voted_at)}
+                      </span>
+                    </div>
+                    <div className="mt-2.5 rounded-md bg-surface-sunken p-2.5">
+                      <p className="mb-1 flex items-center gap-1.5 text-[12px] font-medium text-text-tertiary">
+                        <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                        投票內容
+                      </p>
+                      <ul className="space-y-1 text-[13px] text-text-secondary">
+                        {token.selections.map((selection, selectionIndex) => (
+                          <li key={`${token.uuid}-${selectionIndex}`}>
+                            {selection}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
-              <p className="py-8 text-center text-muted-foreground">
+              <p className="py-8 text-center text-[14px] text-text-tertiary">
                 尚無投票記錄
               </p>
             )}
           </CardContent>
         </Card>
 
-        {/* Info Card */}
-        <Card className="mt-6 border-blue-200 bg-blue-50">
-          <CardContent className="pt-6">
-            <div className="flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-blue-600" />
-              <div className="text-sm text-blue-900">
-                <p className="mb-2 font-semibold">關於投票驗證</p>
-                <ul className="list-inside list-disc space-y-1 text-blue-800">
-                   <li>每個投票者在完成投票後會獲得唯一的 UUID 憑證</li>
-                   <li>投票者可使用此憑證驗證其投票是否被正確記錄</li>
-                   <li>UUID 與投票者身份完全分離，確保匿名性</li>
-                   <li>管理員可檢視匿名投票內容，但無法對應至個人身份</li>
-                 </ul>
-               </div>
-             </div>
-          </CardContent>
-        </Card>
+        {/* Info Notice */}
+        <div className="mt-6 flex items-start gap-3 rounded-lg bg-surface-sunken px-4 py-4 text-[14px] text-text-secondary">
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-info-text"
+            aria-hidden="true"
+          />
+          <div>
+            <p className="mb-1.5 font-semibold text-text-primary">
+              關於投票驗證
+            </p>
+            <ul className="list-inside list-disc space-y-1">
+              <li>每個投票者在完成投票後會獲得唯一的 UUID 憑證</li>
+              <li>投票者可使用此憑證驗證其投票是否被正確記錄</li>
+              <li>UUID 與投票者身份完全分離，確保匿名性</li>
+              <li>管理員可檢視匿名投票內容，但無法對應至個人身份</li>
+            </ul>
+          </div>
+        </div>
       </main>
+      <Footer />
     </div>
   );
 }
